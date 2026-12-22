@@ -101,18 +101,27 @@ class EngineWorker:
         # Stockfish exposes Clear Hash as a UCI button option.
         self.engine.configure({"Clear Hash": None})
 
+    
     def search(self, board, depth, multipv=1, root_moves=None):
         self.clear_hash()
+    
         limit = chess.engine.Limit(
             depth=depth,
             time=POSITION_MS / 1000.0,
         )
+    
         result = self.engine.analyse(
             board,
             limit,
             multipv=multipv,
             root_moves=root_moves,
         )
+    
+        # python-chess returns a list when multipv is specified.
+        # Normalize single-line searches to a dictionary.
+        if multipv == 1 and isinstance(result, list):
+            return result[0] if result else {}
+    
         return result
 
     def close(self):
